@@ -1,0 +1,39 @@
+name: haft_khan
+description: "هفت‌خوان: افسانه‌های ایران (Haft Khan – The Legends of Persia) - Native Flutter Persian mythology puzzle adventure based on Ferdowsi's Shahnameh."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  flutter_riverpod: ^2.6.1
+  drift: ^2.20.2
+  sqlite3_flutter_libs: ^0.5.24
+  sqlite3: ^2.4.6
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  webview_flutter: ^4.9.0
+  http: ^1.2.2
+  supabase_flutter: ^2.8.0
+  connectivity_plus: ^6.1.0
+  audioplayers: ^6.1.0
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/map3d/
