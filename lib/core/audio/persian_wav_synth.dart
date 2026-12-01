@@ -19,6 +19,28 @@ class SynthToneSegment {
 
 enum SynthWaveform { sine, triangle, sawPluck }
 
+class PersianSfxWavs {
+  const PersianSfxWavs({
+    required this.tap,
+    required this.mapInteract,
+    required this.selectKhan,
+    required this.swap,
+    required this.snap,
+    required this.unlock,
+    required this.starMedal,
+    required this.victory,
+  });
+
+  final Uint8List tap;
+  final Uint8List mapInteract;
+  final Uint8List selectKhan;
+  final Uint8List swap;
+  final Uint8List snap;
+  final Uint8List unlock;
+  final Uint8List starMedal;
+  final Uint8List victory;
+}
+
 class PersianWavSynth {
   const PersianWavSynth._();
 
@@ -81,6 +103,99 @@ class PersianWavSynth {
     }
 
     return _encodePcm16Wav(mix);
+  }
+
+  /// Pre-synthesizes all 8 UI & puzzle sound effects in a single batch (designed for Isolate.run).
+  static PersianSfxWavs buildAllSfxWavs() {
+    const victoryNotes = [293.66, 369.99, 440.0, 587.33, 739.99, 880.0];
+    return PersianSfxWavs(
+      tap: synthesizeSegments(const [
+        SynthToneSegment(frequencyHz: 587.33, durationSec: 0.09, amplitude: 0.22),
+      ]),
+      mapInteract: synthesizeSegments(const [
+        SynthToneSegment(
+          frequencyHz: 440.0,
+          durationSec: 0.08,
+          amplitude: 0.16,
+          waveform: SynthWaveform.sine,
+        ),
+        SynthToneSegment(
+          frequencyHz: 587.33,
+          durationSec: 0.10,
+          startOffsetSec: 0.03,
+          amplitude: 0.14,
+        ),
+      ]),
+      selectKhan: synthesizeSegments(const [
+        SynthToneSegment(frequencyHz: 293.66, durationSec: 0.22, amplitude: 0.20),
+        SynthToneSegment(
+          frequencyHz: 440.0,
+          durationSec: 0.26,
+          startOffsetSec: 0.05,
+          amplitude: 0.18,
+          waveform: SynthWaveform.sine,
+        ),
+        SynthToneSegment(
+          frequencyHz: 587.33,
+          durationSec: 0.34,
+          startOffsetSec: 0.10,
+          amplitude: 0.16,
+        ),
+      ]),
+      swap: synthesizeSegments(const [
+        SynthToneSegment(
+          frequencyHz: 392.0,
+          durationSec: 0.10,
+          amplitude: 0.18,
+          waveform: SynthWaveform.sine,
+        ),
+        SynthToneSegment(
+          frequencyHz: 523.25,
+          durationSec: 0.12,
+          startOffsetSec: 0.04,
+          amplitude: 0.16,
+        ),
+      ]),
+      snap: synthesizeSegments(const [
+        SynthToneSegment(frequencyHz: 587.33, durationSec: 0.14, amplitude: 0.24),
+        SynthToneSegment(
+          frequencyHz: 880.0,
+          durationSec: 0.24,
+          startOffsetSec: 0.05,
+          amplitude: 0.20,
+          waveform: SynthWaveform.sine,
+        ),
+      ]),
+      unlock: synthesizeSegments([
+        for (var i = 0; i < 5; i++)
+          SynthToneSegment(
+            frequencyHz: const [293.66, 369.99, 440.0, 587.33, 739.99][i],
+            durationSec: 0.28,
+            startOffsetSec: i * 0.065,
+            amplitude: 0.18,
+          ),
+      ]),
+      starMedal: synthesizeSegments([
+        for (var i = 0; i < 4; i++)
+          SynthToneSegment(
+            frequencyHz: const [587.33, 739.99, 880.0, 1174.66][i],
+            durationSec: 0.32,
+            startOffsetSec: i * 0.08,
+            amplitude: 0.18,
+            waveform: SynthWaveform.sine,
+          ),
+      ]),
+      victory: synthesizeSegments([
+        for (var i = 0; i < victoryNotes.length; i++)
+          SynthToneSegment(
+            frequencyHz: victoryNotes[i],
+            durationSec: i == victoryNotes.length - 1 ? 0.75 : 0.24,
+            startOffsetSec: i * 0.085,
+            amplitude: 0.22,
+            waveform: i.isEven ? SynthWaveform.triangle : SynthWaveform.sine,
+          ),
+      ]),
+    );
   }
 
   /// Pre-renders one seamless 32-step (~10.88s) Persian epic loop with Tanbur, Dohol & Drone strings.

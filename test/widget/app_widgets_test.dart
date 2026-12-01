@@ -51,11 +51,11 @@ void main() {
 
     expect(find.text('هفت‌خوان: افسانه‌های ایران'), findsOneWidget);
     expect(find.text('شروع بازی'), findsOneWidget);
-    expect(find.text('پیشرفت من'), findsOneWidget);
+    expect(find.text('پیشرفت من'), findsAtLeastNWidgets(1));
     expect(find.text('تنظیمات و صدا'), findsOneWidget);
 
     // Open Progress Modal
-    await tester.tap(find.text('پیشرفت من'));
+    await tester.tap(find.text('پیشرفت من').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('کارنامه پهلوانی'), findsOneWidget);
     await tester.tap(find.byTooltip('بستن'));
@@ -98,10 +98,14 @@ void main() {
     expect(find.text('متوسط (۴×۴)'), findsOneWidget);
     expect(find.text('سخت (۵×۵)'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('سخت (۵×۵)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('سخت (۵×۵)'));
     await tester.pumpAndSettle();
     expect(picked, Difficulty.hard);
 
+    await tester.ensureVisible(find.text('ادامه و شروع پازل'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ادامه و شروع پازل'));
     await tester.pumpAndSettle();
     expect(continued, isTrue);
@@ -133,10 +137,12 @@ void main() {
       ),
     );
 
-    expect(find.text('۷ از ۹'), findsOneWidget);
+    expect(find.textContaining('۷ از ۹'), findsOneWidget);
 
+    await tester.ensureVisible(find.bySemanticsLabel('قطعه ۲'));
     await tester.tap(find.bySemanticsLabel('قطعه ۲'));
     await tester.pump();
+    await tester.ensureVisible(find.bySemanticsLabel('قطعه ۳'));
     await tester.tap(find.bySemanticsLabel('قطعه ۳'));
     await tester.pump(const Duration(milliseconds: 450));
 

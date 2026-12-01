@@ -145,6 +145,8 @@ class ProgressDialog extends ConsumerWidget {
                                   khan.assetImagePath,
                                   width: 50,
                                   height: 50,
+                                  cacheWidth: 160,
+                                  gaplessPlayback: true,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Container(
                                     width: 50,

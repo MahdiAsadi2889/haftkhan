@@ -53,10 +53,11 @@ class AdventureMapScreen extends ConsumerStatefulWidget {
 
 class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
   WebViewController? _webController;
+  AppLifecycleListener? _mapLifecycleListener;
   bool _webglFailed = false;
   bool _mapReady = false;
   bool _dockCollapsed = false;
-  String _qualityMode = 'high';
+  String _qualityMode = 'balanced';
   List<_ProjectedPin> _pins = const [];
 
   @override
@@ -64,7 +65,18 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
     super.initState();
     if (!widget.forceFallbackMap) {
       _initWebView();
+      _mapLifecycleListener = AppLifecycleListener(
+        onPause: () => _sendMapCommand('if (window.HaftKhanMap) window.HaftKhanMap.setPaused(true);'),
+        onHide: () => _sendMapCommand('if (window.HaftKhanMap) window.HaftKhanMap.setPaused(true);'),
+        onResume: () => _sendMapCommand('if (window.HaftKhanMap) window.HaftKhanMap.setPaused(false);'),
+      );
     }
+  }
+
+  @override
+  void dispose() {
+    _mapLifecycleListener?.dispose();
+    super.dispose();
   }
 
   void _initWebView() {
@@ -221,37 +233,31 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white.withValues(alpha: 0.12),
                         foregroundColor: Colors.white,
-                        minimumSize: const Size(96, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        minimumSize: const Size(92, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const Icon(Icons.home_rounded, size: 18),
-                      label: const Text('منوی اصلی', style: TextStyle(fontSize: 12.5)),
+                      icon: const Icon(Icons.home_rounded, size: 17),
+                      label: const Text('منوی اصلی', style: TextStyle(fontSize: 12)),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'حماسه فردوسی',
-                            style: TextStyle(fontSize: 11, color: AppColors.amberLight),
+                    if (MediaQuery.sizeOf(context).width >= 540) ...[
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'نقشه هفت‌خوان',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
                           ),
-                          Text(
-                            'نقشه سفر ${snapshot.player.displayName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ] else
+                      const Spacer(),
                     InkWell(
                       onTap: () {
                         sound.playTap();
@@ -259,7 +265,7 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
@@ -273,7 +279,7 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                             const Icon(
                               Icons.star_rounded,
                               color: AppColors.amberLight,
-                              size: 17,
+                              size: 16,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -281,15 +287,15 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 12.5,
+                                fontSize: 12,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 5),
                             Text(
                               '(${toPersianDigits(snapshot.completedCount)}/${toPersianDigits(7)})',
                               style: const TextStyle(
                                 color: Color(0xFFCBD5E1),
-                                fontSize: 11.5,
+                                fontSize: 11,
                               ),
                             ),
                           ],
@@ -303,6 +309,8 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                         musicEnabled: snapshot.player.musicEnabled,
                       ),
                       tooltip: 'صدا',
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      padding: const EdgeInsets.all(6),
                       icon: Icon(
                         snapshot.player.soundEnabled
                             ? Icons.volume_up_rounded
@@ -317,6 +325,8 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                         musicEnabled: !snapshot.player.musicEnabled,
                       ),
                       tooltip: 'موسیقی',
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      padding: const EdgeInsets.all(6),
                       icon: Icon(
                         Icons.music_note_rounded,
                         color: snapshot.player.musicEnabled
@@ -331,6 +341,8 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                         widget.onOpenSettings();
                       },
                       tooltip: 'تنظیمات',
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                      padding: const EdgeInsets.all(6),
                       icon: const Icon(
                         Icons.settings_rounded,
                         color: Colors.white,
@@ -358,7 +370,9 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                   )
                 else ...[
                   if (_webController != null)
-                    WebViewWidget(controller: _webController!),
+                    RepaintBoundary(
+                      child: WebViewWidget(controller: _webController!),
+                    ),
                   if (!_mapReady)
                     Container(
                       color: AppColors.mapSky.withValues(alpha: 0.72),
@@ -579,6 +593,8 @@ class _AdventureMapScreenState extends ConsumerState<AdventureMapScreen> {
                                               ),
                                               child: Image.asset(
                                                 selectedKhan.assetImagePath,
+                                                cacheWidth: 192,
+                                                gaplessPlayback: true,
                                                 fit: BoxFit.cover,
                                                 errorBuilder: (_, __, ___) =>
                                                     Container(color: AppColors.lapisMid),

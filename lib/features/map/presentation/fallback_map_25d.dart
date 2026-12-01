@@ -131,6 +131,8 @@ class FallbackMap25D extends StatelessWidget {
                                               ),
                                         child: Image.asset(
                                           khan.assetImagePath,
+                                          cacheWidth: 360,
+                                          gaplessPlayback: true,
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, __, ___) => Container(
                                             color: AppColors.lapisMid,

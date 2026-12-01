@@ -11,7 +11,7 @@ const List<KhanDefinition> kKhans = [
         'در نخستین منزل سفر، رستم در بیشه‌ای سرسبز و پرنیزار به خواب می‌رود و رخش با شجاعت از او در برابر شیر بیشه نگهبانی می‌کند.',
     biomeType: KhanBiomeType.meadow,
     biomeLabelFa: 'بیشه‌زار سرسبز و غار شیر',
-    assetImagePath: 'assets/images/khan_1_lion_1795362498035.jpg',
+    assetImagePath: 'assets/images/khan_1_lion.jpg',
     childStoryFa:
         'رستم پس از سفری طولانی در دشتی سرسبز کنار نیزاری آرام خوابیده بود تا نیرو بگیرد. ناگهان شیری تنومند به اردوگاه نزدیک شد، اما اسب باهوش و وفادار رستم یعنی «رخش» بی‌درنگ بیدار شد و با شجاعت از پهلوان نگهبانی کرد تا رستم در امان بماند.',
     shahnamehNoteFa:
@@ -32,7 +32,7 @@ const List<KhanDefinition> kKhans = [
         'کویر گسترده و سوزان با تپه‌های شن روان و تابش آفتاب؛ جایی که صبر و امید رستم را به چشمه حیات می‌رساند.',
     biomeType: KhanBiomeType.desert,
     biomeLabelFa: 'کویر تپه‌های زرین و سراب',
-    assetImagePath: 'assets/images/khan_2_desert_1795362497818.jpg',
+    assetImagePath: 'assets/images/khan_2_desert.jpg',
     childStoryFa:
         'در دومین منزل، رستم و رخش وارد بیابانی خشک و گرم شدند که هیچ آبادی و چشمه‌ای در آن دیده نمی‌شد. رستم با توکل، صبر و پشتکار به راه ادامه داد تا سرانجام میشی راهنما آن‌ها را به سوی چشمه‌ای خنک و سرسبز در دل کویر هدایت کرد.',
     shahnamehNoteFa:
@@ -53,7 +53,7 @@ const List<KhanDefinition> kKhans = [
         'در میان صخره‌های تیره و دود مرموز کوهستان، اژدهایی غول‌پیکر پدیدار می‌شود و رخش بار دیگر هوشیاری خود را نشان می‌دهد.',
     biomeType: KhanBiomeType.dragonPass,
     biomeLabelFa: 'تنگه صخره‌ای و غار اژدها',
-    assetImagePath: 'assets/images/khan_3_dragon_1795362498082.jpg',
+    assetImagePath: 'assets/images/khan_3_dragon.jpg',
     childStoryFa:
         'هنگام شب در گذرگاهی کوهستانی و پرستاره، اژدهایی غول‌پیکر و اسرارآمیز از میان صخره‌ها پدیدار شد. رخش دو بار رستم را بیدار کرد، اما اژدها خود را پنهان می‌کرد. بار سوم رستم و رخش با همکاری و هوشیاری بر این آزمون سخت پیروز شدند.',
     shahnamehNoteFa:
@@ -74,7 +74,7 @@ const List<KhanDefinition> kKhans = [
         'جنگلی مرموز با عمارت افسون‌شده و نورهای خیال‌انگیز؛ رستم با راستی و هوشمندی طلسم جادوگر را در هم می‌شکند.',
     biomeType: KhanBiomeType.garden,
     biomeLabelFa: 'جنگل تاریک و عمارت افسون‌شده',
-    assetImagePath: 'assets/images/khan_4_enchantress_1795362497406.jpg',
+    assetImagePath: 'assets/images/khan_4_enchantress.jpg',
     childStoryFa:
         'رستم به باغی زیبا و پر از فانوس‌های درخشان و درختان انار رسید که سفره‌ای رنگین در آن چیده شده بود. اما این زیبایی تنها یک طلسم جادویی بود! رستم با زیرکی و نام بردن از نیکی و راستی، افسون جادوگر را باطل کرد و راه را گشود.',
     shahnamehNoteFa:
@@ -95,7 +95,7 @@ const List<KhanDefinition> kKhans = [
         'دشت کوهستانی گسترده و گذرگاه مرزی سرزمین دشمن؛ رستم اولاد را با کمند زرین رام کرده و به راهنمایی می‌پذیرد.',
     biomeType: KhanBiomeType.valley,
     biomeLabelFa: 'گذرگاه کوهستانی و مرز اولاد',
-    assetImagePath: 'assets/images/khan_5_olad_1795362498207.jpg',
+    assetImagePath: 'assets/images/khan_5_olad.jpg',
     childStoryFa:
         'پهلوان به دره‌ای سرسبز و پررودخانه در مرز مازندران رسید و با «اولاد» که نگهبان آن سرزمین بود روبه‌رو شد. رستم با مهارت فراوان کمند زرین خود را پرتاب کرد و اولاد را به بند آورد؛ سپس با او پیمان بست تا راه رسیدن به بندرگاه دیوان را نشان دهد.',
     shahnamehNoteFa:
@@ -116,7 +116,7 @@ const List<KhanDefinition> kKhans = [
         'دژ سنگی باشکوه و اردوگاه پرچم‌های سپاه دیوان؛ رستم با دلیری بر ارژنگ دیو فرمانده لشکر چیره می‌شود.',
     biomeType: KhanBiomeType.fortress,
     biomeLabelFa: 'دژ سنگی و لشکرگاه دیوان',
-    assetImagePath: 'assets/images/khan_6_arzhang_1795362497761.jpg',
+    assetImagePath: 'assets/images/khan_6_arzhang.jpg',
     childStoryFa:
         'با راهنمایی اولاد، رستم به اردوگاه کوهستانی ارژنگ دیو رسید؛ جایی که خیمه‌های رنگارنگ در دامنه قله‌های برفی برپا شده بود. رستم با گام‌های استوار و شجاعت تمام بر ارژنگ دیو غلبه کرد و مسیر ورود به آخرین خوان را هموار ساخت.',
     shahnamehNoteFa:
@@ -137,7 +137,7 @@ const List<KhanDefinition> kKhans = [
         'در ژرفای کوهستان سرد و مه‌آلود، غار مرمرین دیو سپید قرار دارد؛ آخرین و پرشکوهترین خوان حماسه هفت‌خوان.',
     biomeType: KhanBiomeType.cavern,
     biomeLabelFa: 'غار سرد و سپید در ژرفای کوهستان',
-    assetImagePath: 'assets/images/khan_7_div_sepid_1795362497905.jpg',
+    assetImagePath: 'assets/images/khan_7_div_sepid.jpg',
     childStoryFa:
         'در هفتمین و بزرگ‌ترین خوان، رستم به غار درخشان و بلورین دیو سپید گام نهاد. او با شجاعت، امید و تمام توانی که در شش خوان پیشین آموخته بود بر دیو سپید پیروز شد، تاج شاهی را رها کرد و بینایی و آزادی را به کیکاووس و یارانش بازگرداند.',
     shahnamehNoteFa:

@@ -12,7 +12,8 @@ class _FakeSyncClient implements SyncClient {
   bool shouldFail = false;
 
   @override
-  Future<GameSnapshot?> initPlayer(String anonymousToken, {String? displayName}) async {
+  Future<GameSnapshot?> initPlayer(String anonymousToken,
+      {String? displayName}) async {
     if (shouldFail) throw Exception('Offline');
     return null;
   }
@@ -36,17 +37,47 @@ class _FakeSyncClient implements SyncClient {
   }
 }
 
+class _SpySoundEngine extends SoundEngine {
+  _SpySoundEngine() : super(enablePlayers: false);
+
+  int unlockCalls = 0;
+  bool? lastSetSoundEnabled;
+  bool? lastSetMusicEnabled;
+
+  @override
+  void setPreferences({
+    required bool soundEnabled,
+    required bool musicEnabled,
+    double? soundVolume,
+    double? musicVolume,
+  }) {
+    lastSetSoundEnabled = soundEnabled;
+    lastSetMusicEnabled = musicEnabled;
+    super.setPreferences(
+      soundEnabled: soundEnabled,
+      musicEnabled: musicEnabled,
+      soundVolume: soundVolume,
+      musicVolume: musicVolume,
+    );
+  }
+
+  @override
+  Future<void> unlockAndStartMusic() async {
+    unlockCalls++;
+  }
+}
+
 void main() {
   group('AppDatabase & GameNotifier Offline/Sync Lifecycle', () {
     late AppDatabase db;
     late _FakeSyncClient fakeSync;
-    late SoundEngine headlessSound;
+    late _SpySoundEngine headlessSound;
     late ProviderContainer container;
 
     setUp(() async {
       db = AppDatabase.inMemory();
       fakeSync = _FakeSyncClient();
-      headlessSound = SoundEngine(enablePlayers: false);
+      headlessSound = _SpySoundEngine();
       container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(db),
@@ -64,7 +95,39 @@ void main() {
       await db.close();
     });
 
-    test('completing Khans sequentially unlocks next Khan and stores per-difficulty stats', () async {
+    test(
+        'startup initialize automatically starts epic background music when musicEnabled is true',
+        () async {
+      expect(headlessSound.lastSetMusicEnabled, isTrue);
+      expect(headlessSound.unlockCalls, 1);
+
+      // Disable music and persist; subsequent fresh initialize should NOT auto-start music
+      await container.read(gameNotifierProvider.notifier).updateAudioSettings(
+            soundEnabled: true,
+            musicEnabled: false,
+          );
+      final afterDisable = container.read(gameNotifierProvider).snapshot.player;
+      expect(afterDisable.musicEnabled, isFalse);
+
+      final secondSpy = _SpySoundEngine();
+      final secondContainer = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          syncClientProvider.overrideWithValue(fakeSync),
+          soundEngineProvider.overrideWithValue(secondSpy),
+        ],
+      );
+      addTearDown(secondContainer.dispose);
+      await secondContainer.read(gameNotifierProvider.notifier).initialize(
+            listenConnectivity: false,
+          );
+      expect(secondSpy.lastSetMusicEnabled, isFalse);
+      expect(secondSpy.unlockCalls, 0);
+    });
+
+    test(
+        'completing Khans sequentially unlocks next Khan and stores per-difficulty stats',
+        () async {
       final notifier = container.read(gameNotifierProvider.notifier);
       notifier.setOnlineStatus(false);
 
@@ -89,8 +152,14 @@ void main() {
       final state = container.read(gameNotifierProvider);
       expect(state.snapshot.levelsProgress[1]?.status, LevelStatus.completed);
       expect(state.snapshot.levelsProgress[2]?.status, LevelStatus.unlocked);
-      expect(state.snapshot.levelsProgress[1]?.difficultyProgress.containsKey(Difficulty.easy), isTrue);
-      expect(state.snapshot.levelsProgress[1]?.difficultyProgress.containsKey(Difficulty.hard), isTrue);
+      expect(
+          state.snapshot.levelsProgress[1]?.difficultyProgress
+              .containsKey(Difficulty.easy),
+          isTrue);
+      expect(
+          state.snapshot.levelsProgress[1]?.difficultyProgress
+              .containsKey(Difficulty.hard),
+          isTrue);
       expect(state.snapshot.rewards.length, 1);
       expect(state.pendingCount, 2);
 
@@ -98,10 +167,14 @@ void main() {
       final reloaded = await db.loadOrCreateSnapshot();
       expect(reloaded.levelsProgress[1]?.status, LevelStatus.completed);
       expect(reloaded.levelsProgress[2]?.status, LevelStatus.unlocked);
-      expect(reloaded.levelsProgress[1]?.difficultyProgress[Difficulty.hard]?.bestStars, 3);
+      expect(
+          reloaded.levelsProgress[1]?.difficultyProgress[Difficulty.hard]
+              ?.bestStars,
+          3);
     });
 
-    test('monotonic lastPlayedLevel prevents backwards regression on replay', () async {
+    test('monotonic lastPlayedLevel prevents backwards regression on replay',
+        () async {
       final notifier = container.read(gameNotifierProvider.notifier);
       notifier.setOnlineStatus(false);
 
@@ -117,7 +190,9 @@ void main() {
         moves: 11,
         elapsedSeconds: 25,
       );
-      expect(container.read(gameNotifierProvider).snapshot.player.lastPlayedLevel, 3);
+      expect(
+          container.read(gameNotifierProvider).snapshot.player.lastPlayedLevel,
+          3);
 
       // Replay Khan 1 -> lastPlayedLevel must remain 3 (never regress to 2)
       await notifier.completeLevel(
@@ -126,10 +201,14 @@ void main() {
         moves: 20,
         elapsedSeconds: 40,
       );
-      expect(container.read(gameNotifierProvider).snapshot.player.lastPlayedLevel, 3);
+      expect(
+          container.read(gameNotifierProvider).snapshot.player.lastPlayedLevel,
+          3);
     });
 
-    test('offline reset wipes SQLite progress cleanly even when backend is unreachable', () async {
+    test(
+        'offline reset wipes SQLite progress cleanly even when backend is unreachable',
+        () async {
       final notifier = container.read(gameNotifierProvider.notifier);
       fakeSync.shouldFail = true;
       notifier.setOnlineStatus(false);

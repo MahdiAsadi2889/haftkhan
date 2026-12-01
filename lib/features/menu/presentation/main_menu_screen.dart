@@ -406,7 +406,8 @@ class MainMenuScreen extends ConsumerWidget {
   }
 
   Widget _buildTapestryCard(GameSnapshot snapshot, dynamic sound) {
-    return Container(
+    return RepaintBoundary(
+      child: Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
@@ -526,6 +527,8 @@ class MainMenuScreen extends ConsumerWidget {
                                           ),
                                     child: Image.asset(
                                       khan.assetImagePath,
+                                      cacheWidth: 320,
+                                      gaplessPlayback: true,
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, __, ___) => Container(
                                         color: const Color(0xFF1B365D),
@@ -601,6 +604,7 @@ class MainMenuScreen extends ConsumerWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

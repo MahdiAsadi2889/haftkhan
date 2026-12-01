@@ -61,11 +61,22 @@ class StoryCardDialog extends StatefulWidget {
 
 class _StoryCardDialogState extends State<StoryCardDialog> {
   late Difficulty _currentDifficulty;
+  String? _precachedPath;
 
   @override
   void initState() {
     super.initState();
     _currentDifficulty = widget.selectedDifficulty;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final path = widget.khan.assetImagePath;
+    if (_precachedPath != path) {
+      _precachedPath = path;
+      precacheImage(AssetImage(path), context).catchError((_) {});
+    }
   }
 
   @override
@@ -278,26 +289,30 @@ class _StoryCardDialogState extends State<StoryCardDialog> {
   }
 
   Widget _buildIllustration() {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.sandstone,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.saffron.withValues(alpha: 0.35)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          widget.khan.assetImagePath,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            color: AppColors.lapisMid,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              widget.khan.shortTitleFa,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+    return RepaintBoundary(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.sandstone,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.saffron.withValues(alpha: 0.35)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            widget.khan.assetImagePath,
+            cacheWidth: 768,
+            gaplessPlayback: true,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              color: AppColors.lapisMid,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                widget.khan.shortTitleFa,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ),

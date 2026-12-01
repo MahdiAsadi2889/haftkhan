@@ -349,6 +349,33 @@ class AppDatabase extends GeneratedDatabase {
     });
   }
 
+  Future<void> updatePlayerFields(PlayerProfile player) async {
+    await _ensureInitialized();
+    await customUpdate(
+      '''
+      UPDATE players
+      SET display_name = ?,
+          last_played_level = ?,
+          sound_enabled = ?,
+          music_enabled = ?,
+          sound_volume = ?,
+          music_volume = ?,
+          updated_at = ?
+      WHERE anonymous_token = ?
+      ''',
+      variables: [
+        Variable.withString(player.displayName),
+        Variable.withInt(player.lastPlayedLevel),
+        Variable.withInt(player.soundEnabled ? 1 : 0),
+        Variable.withInt(player.musicEnabled ? 1 : 0),
+        Variable.withReal(player.soundVolume),
+        Variable.withReal(player.musicVolume),
+        Variable.withString(player.updatedAt),
+        Variable.withString(player.anonymousToken),
+      ],
+    );
+  }
+
   Future<List<PendingSyncItem>> loadPendingSyncOps() async {
     await _ensureInitialized();
     final rows = await customSelect(

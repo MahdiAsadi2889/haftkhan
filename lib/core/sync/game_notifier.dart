@@ -66,11 +66,13 @@ class GameNotifier extends Notifier<GameState> {
 
   bool _syncing = false;
   bool _pendingFlush = false;
+  Timer? _volumePersistTimer;
   StreamSubscription<List<ConnectivityResult>>? _connSub;
 
   @override
   GameState build() {
     ref.onDispose(() {
+      _volumePersistTimer?.cancel();
       _connSub?.cancel();
     });
     return GameState(
@@ -95,6 +97,9 @@ class GameNotifier extends Notifier<GameState> {
       soundVolume: loadedSnapshot.player.soundVolume,
       musicVolume: loadedSnapshot.player.musicVolume,
     );
+    if (loadedSnapshot.player.musicEnabled) {
+      unawaited(sound.unlockAndStartMusic());
+    }
 
     var online = true;
     if (listenConnectivity) {
@@ -239,7 +244,7 @@ class GameNotifier extends Notifier<GameState> {
       rewards: prev.rewards,
     );
     state = state.copyWith(snapshot: next);
-    await ref.read(databaseProvider).saveSnapshot(next);
+    await ref.read(databaseProvider).updatePlayerFields(next.player);
 
     await _enqueueAndSync(
       PendingSyncItem(
@@ -394,7 +399,7 @@ class GameNotifier extends Notifier<GameState> {
       rewards: prev.rewards,
     );
     state = state.copyWith(snapshot: next);
-    await ref.read(databaseProvider).saveSnapshot(next);
+    await ref.read(databaseProvider).updatePlayerFields(next.player);
 
     await _enqueueAndSync(
       PendingSyncItem(
@@ -431,7 +436,11 @@ class GameNotifier extends Notifier<GameState> {
       rewards: prev.rewards,
     );
     state = state.copyWith(snapshot: next);
-    await ref.read(databaseProvider).saveSnapshot(next);
+
+    _volumePersistTimer?.cancel();
+    _volumePersistTimer = Timer(const Duration(milliseconds: 220), () {
+      unawaited(ref.read(databaseProvider).updatePlayerFields(next.player));
+    });
   }
 
   Future<void> updateDisplayName(String displayName) async {
@@ -444,7 +453,7 @@ class GameNotifier extends Notifier<GameState> {
       rewards: prev.rewards,
     );
     state = state.copyWith(snapshot: next);
-    await ref.read(databaseProvider).saveSnapshot(next);
+    await ref.read(databaseProvider).updatePlayerFields(next.player);
 
     await _enqueueAndSync(
       PendingSyncItem(

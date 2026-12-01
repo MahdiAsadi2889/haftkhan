@@ -44,12 +44,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   late int _gridSize;
   late List<int> _tiles;
   int _moves = 0;
-  int _elapsedSeconds = 0;
+  final ValueNotifier<int> _elapsedNotifier = ValueNotifier<int>(0);
   int? _selectedIndex;
   bool _showPreview = false;
   HintPair? _hintPair;
   Set<int> _justSnappedIndices = const {};
   bool _solvedTriggered = false;
+  String? _precachedImagePath;
 
   Timer? _clockTimer;
   Timer? _snapTimer;
@@ -62,8 +63,29 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _precacheCurrentArtwork();
+  }
+
+  void _precacheCurrentArtwork() {
+    final path = widget.khan.assetImagePath;
+    if (_precachedImagePath == path) return;
+    _precachedImagePath = path;
+    unawaited(
+      precacheImage(
+        ResizeImage(AssetImage(path), width: 640),
+        context,
+      ).catchError((_) {}),
+    );
+  }
+
+  @override
   void didUpdateWidget(covariant PuzzleScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.khan.id != widget.khan.id) {
+      _precacheCurrentArtwork();
+    }
     if (oldWidget.khan.id != widget.khan.id ||
         oldWidget.difficulty != widget.difficulty) {
       _initPuzzleState(useOverride: false);
@@ -73,6 +95,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   void dispose() {
     _cancelAllTimers();
+    _elapsedNotifier.dispose();
     super.dispose();
   }
 
@@ -96,7 +119,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _tiles = createShuffledBoard(_gridSize);
     }
     _moves = 0;
-    _elapsedSeconds = 0;
+    _elapsedNotifier.value = 0;
     _selectedIndex = null;
     _hintPair = null;
     _justSnappedIndices = const {};
@@ -108,9 +131,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _clockTimer?.cancel();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _solvedTriggered) return;
-      setState(() {
-        _elapsedSeconds += 1;
-      });
+      _elapsedNotifier.value += 1;
     });
   }
 
@@ -128,7 +149,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (!result.swapped) return;
 
     final nextMoves = _moves + 1;
-    final solvedElapsed = _elapsedSeconds;
+    final solvedElapsed = _elapsedNotifier.value;
 
     if (result.snappedIndices.isNotEmpty) {
       widget.soundEngine.playSnap();
@@ -462,21 +483,26 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                       ),
                     ),
                     Text('|', style: TextStyle(color: AppColors.lapis.withValues(alpha: 0.3))),
-                    Text.rich(
-                      TextSpan(
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.lapis,
-                        ),
-                        children: [
-                          const TextSpan(text: 'زمان: '),
+                    ValueListenableBuilder<int>(
+                      valueListenable: _elapsedNotifier,
+                      builder: (context, elapsedSec, _) {
+                        return Text.rich(
                           TextSpan(
-                            text: formatDurationPersian(_elapsedSeconds),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.lapis,
+                            ),
+                            children: [
+                              const TextSpan(text: 'زمان: '),
+                              TextSpan(
+                                text: formatDurationPersian(elapsedSec),
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -549,18 +575,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                   ),
                 ],
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  const gap = 6.0;
-                  final boardSide = constraints.maxWidth;
-                  final tileSide = (boardSide - gap * (_gridSize - 1)) / _gridSize;
+              child: RepaintBoundary(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = 6.0;
+                    final boardSide = constraints.maxWidth;
+                    final tileSide = (boardSide - gap * (_gridSize - 1)) / _gridSize;
 
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: GridView.builder(
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: GridView.builder(
                           physics: const NeverScrollableScrollPhysics(),
                           padding: EdgeInsets.zero,
                           itemCount: _tiles.length,
@@ -663,6 +690,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                               child: Image.asset(
                                 widget.khan.assetImagePath,
                                 fit: BoxFit.cover,
+                              cacheWidth: 640,
+                                gaplessPlayback: true,
                                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                               ),
                             ),
@@ -671,6 +700,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     ],
                   );
                 },
+              ),
               ),
             ),
           ),
@@ -817,6 +847,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: Image.asset(
                     widget.khan.assetImagePath,
+                    cacheWidth: 512,
+                    gaplessPlayback: true,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: AppColors.lapisMid),
                   ),
@@ -877,8 +909,10 @@ class _PuzzleTileImage extends StatelessWidget {
                 imagePath,
                 width: fullW,
                 height: fullH,
+                cacheWidth: 640,
+                gaplessPlayback: true,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, __, ___) => Container(
                   width: fullW,
                   height: fullH,
